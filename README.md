@@ -12,7 +12,7 @@ Exemples de questions :
 
 ## Fonctionnement
 
-L'agent est un graphe [LangGraph](https://langchain-ai.github.io/langgraph/). Le modèle (`Qwen/Qwen4-35B-A3B`, via Hugging Face) choisit un tool, lit son résultat, puis rédige la réponse. Les échanges sont tracés dans [Langfuse](https://langfuse.com/).
+L'agent est un graphe [LangGraph](https://langchain-ai.github.io/langgraph/). Le modèle (`Qwen/Qwen4-35B-A3B` par défaut, via Hugging Face) choisit un tool, lit son résultat, puis rédige la réponse. Les échanges sont tracés dans [Langfuse](https://langfuse.com/).
 
 ```mermaid
 flowchart LR
@@ -33,7 +33,7 @@ flowchart LR
 
     tg <--> bot
     bot <--> agent
-    agent <-->|"choix du tool, rédaction"| hf["Modèle Qwen<br/>Hugging Face"]
+    agent <-->|"choix du tool, rédaction"| hf["Modèle LLM<br/>Hugging Face"]
     agent -.->|"traces"| lf["Langfuse"]
     agent <--> t1
     agent <--> t2
@@ -73,6 +73,8 @@ Renseigner le fichier `.env`, qui ne doit jamais être commité :
 | Variable | Description |
 |---|---|
 | `HUGGINGFACEHUB_API_TOKEN` | Token Hugging Face |
+| `MODEL_ID` | Modèle Hugging Face, compatible avec les tools. `Qwen/Qwen4-35B-A3B` par défaut |
+| `MODEL_PROVIDER` | Fournisseur qui exécute le modèle. `dekallm` par défaut |
 | `LANGFUSE_PUBLIC_KEY` | Clé publique Langfuse |
 | `LANGFUSE_SECRET_KEY` | Clé secrète Langfuse |
 | `LANGFUSE_HOST` | URL de l'instance Langfuse |
@@ -172,7 +174,7 @@ Les tests n'appellent pas le modèle et n'envoient pas de trace à Langfuse. Ils
 | `tools.py` | Tools exposés au modèle |
 | `services.py` | Lecture du CSV, des logs et de l'état du système |
 | `state.py` | État du graphe |
-| `config.py` | Chemins des données, lus depuis `.env` |
+| `config.py` | Modèle et chemins des données, lus depuis `.env` |
 | `Dockerfile`, `docker-compose.yml` | Déploiement sur le VPS |
 | `tests/` | Tests |
 

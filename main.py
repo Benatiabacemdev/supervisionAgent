@@ -11,6 +11,7 @@ from langgraph.prebuilt import ToolNode, tools_condition
 from langgraph.prebuilt.tool_node import ToolInvocationError
 from langfuse.langchain import CallbackHandler
 
+from config import model_id, model_provider
 from state import VPSState
 from tools import vps_state, chat_logs, view_stat
 
@@ -26,9 +27,9 @@ load_dotenv()
 langfuse_handler = CallbackHandler()
 
 model = HuggingFaceEndpoint(
-    repo_id="Qwen/Qwen4-35B-A3B",
+    repo_id=model_id,
     task="text-generation",
-    provider="dekallm",
+    provider=model_provider,
     max_new_tokens=512,
     temperature=0.1,
 )
