@@ -78,6 +78,7 @@ Renseigner le fichier `.env`, qui ne doit jamais être commité :
 | `LANGFUSE_PUBLIC_KEY` | Clé publique Langfuse |
 | `LANGFUSE_SECRET_KEY` | Clé secrète Langfuse |
 | `LANGFUSE_HOST` | URL de l'instance Langfuse |
+| `LANGFUSE_MASK_CONTENT` | `true` (par défaut) : questions, réponses, données des tools et messages d'erreur sont masqués dans les traces. `false` : tout est envoyé à Langfuse |
 | `VIEW_CSV_PATH` | Chemin du CSV des vues. Facultatif en local : `data_test/views.csv` par défaut |
 | `CHAT_LOG_PATH` | Dossier des logs du chat. Facultatif en local : `data_test/logs` par défaut |
 | `TELEGRAM_BOT_TOKEN` | Token du bot, donné par `@BotFather` |
@@ -173,6 +174,7 @@ Les tests n'appellent pas le modèle et n'envoient pas de trace à Langfuse. Ils
 | `bot.py` | Accès par Telegram |
 | `tools.py` | Tools exposés au modèle |
 | `services.py` | Lecture du CSV, des logs et de l'état du système |
+| `traces.py` | Traces Langfuse et masquage de leur contenu |
 | `state.py` | État du graphe |
 | `config.py` | Modèle et chemins des données, lus depuis `.env` |
 | `Dockerfile`, `docker-compose.yml` | Déploiement sur le VPS |
@@ -180,4 +182,4 @@ Les tests n'appellent pas le modèle et n'envoient pas de trace à Langfuse. Ils
 
 ## Confidentialité
 
-Les conversations des visiteurs lues par `chat_logs` sont envoyées à Hugging Face et à Langfuse, ainsi qu'à Telegram si le bot est utilisé.
+Les conversations des visiteurs lues par `chat_logs` sont envoyées à Hugging Face, ainsi qu'à Telegram si le bot est utilisé. Langfuse ne les reçoit que si `LANGFUSE_MASK_CONTENT=false` : par défaut, il reçoit seulement les informations techniques (durées, tools appelés, modèle, tokens).

@@ -9,11 +9,11 @@ from langchain_huggingface import ChatHuggingFace, HuggingFaceEndpoint
 from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.prebuilt import ToolNode, tools_condition
 from langgraph.prebuilt.tool_node import ToolInvocationError
-from langfuse.langchain import CallbackHandler
 
-from config import model_id, model_provider
+from config import langfuse_masquage, model_id, model_provider
 from state import VPSState
 from tools import vps_state, chat_logs, view_stat
+from traces import creer_handler
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +24,7 @@ MSG_BOUCLE = "Je n'ai pas réussi à répondre, essaie de reformuler ta question
 MSG_VIDE = "Je n'ai pas obtenu de réponse, réessaie."
 load_dotenv()
 
-langfuse_handler = CallbackHandler()
+langfuse_handler = creer_handler(langfuse_masquage)
 
 model = HuggingFaceEndpoint(
     repo_id=model_id,
