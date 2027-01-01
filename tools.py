@@ -7,7 +7,7 @@ from services import get_chat_logs, get_view_count, get_vps_state
 @tool
 def view_stat(start: str, end: str) -> dict:
     """
-    Statistiques de vues du portfolio entre deux dates incluses, format AAAA-MM-JJ.
+    Statistiques de vues d'un site entre deux dates incluses, format AAAA-MM-JJ.
     Pour un seul jour (ex. hier), mettre la même date dans start et end.
     total = toutes les vues. 
     accueil/chat = répartition par page.
@@ -24,7 +24,7 @@ def vps_state():
 
 @tool
 def chat_logs(count: int = 10, days: str | None = None):
-    """Affiche le log du chat du portfolio : questions des visiteurs et réponses données.
+    """Affiche le log du chat d'un site : questions des visiteurs et réponses données.
     À utiliser dès que l'utilisateur parle du chat, des logs, de l'historique,
     des questions ou des conversations des visiteurs.    
     count : nombre d'échanges, du plus récent au plus ancien, 50 max.

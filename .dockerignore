@@ -1,0 +1,4 @@
+# Liste blanche : ni .env, ni données, ni tests dans l'image.
+*
+!requirements.txt
+!*.py

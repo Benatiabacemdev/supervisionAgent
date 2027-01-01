@@ -1,0 +1,29 @@
+# Lancement sur le VPS : docker compose up --build -d
+name: supervision-agent
+
+services:
+  bot:
+    build: .
+    env_file: .env
+    volumes:
+      # Données en lecture seule.
+      # Le dossier plutôt que le fichier : si le CSV est recréé, le conteneur voit le nouveau.
+      - type: bind
+        source: ${SITE_DATA_DIR:?SITE_DATA_DIR manquant dans .env (dossier du CSV des vues)}
+        target: /data/stats
+        read_only: true
+        bind:
+          create_host_path: false # dossier absent : erreur claire au lieu d'un dossier vide
+      - chat-logs:/data/chat-logs:ro
+    # Aucun port : le bot interroge lui-même Telegram.
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  chat-logs:
+    external: true
+    name: ${SITE_LOGS_VOLUME:?SITE_LOGS_VOLUME manquant dans .env (volume Docker des logs du chat)}
