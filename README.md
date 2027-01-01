@@ -1,1 +1,111 @@
 # supervisionAgent
+
+Agent IA qui répond en langage naturel à des questions sur un VPS et sur le site qu'il héberge.
+
+Exemples de questions :
+
+- « Quel est l'état du VPS ? »
+- « Combien de vues hier ? »
+- « Quelle est la dernière question posée dans le chat ? »
+
+> **État du projet** : l'agent fonctionne en local, en ligne de commande. L'accès par Telegram et le déploiement avec Docker sont à venir.
+
+## Fonctionnement
+
+L'agent est un graphe [LangGraph](https://langchain-ai.github.io/langgraph/). Le modèle (`Qwen/Qwen4-35B-A3B`, via Hugging Face) choisit un tool, lit son résultat, puis rédige la réponse. Les échanges sont tracés dans [Langfuse](https://langfuse.com/).
+
+| Tool | Rôle | Paramètres |
+|---|---|---|
+| `vps_state` | Utilisation du CPU, de la RAM et du disque | aucun |
+| `view_stat` | Vues du portfolio entre deux dates incluses | `start`, `end` (AAAA-MM-JJ) |
+| `chat_logs` | Questions des visiteurs et réponses du chat | `count` (10 par défaut, 50 max), `days` (une date AAAA-MM-JJ, facultatif) |
+
+`vps_state` mesure la machine sur laquelle l'agent s'exécute : en local, ce sont donc les valeurs de ton PC.
+
+## Installation
+
+Prérequis : Python 3.12, un token Hugging Face et un projet Langfuse.
+
+```powershell
+git clone https://github.com/Benatiabacemdev/supervisionAgent.git
+cd supervisionAgent
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env
+```
+
+Sous Linux, remplacer les deux commandes concernées par `source .venv/bin/activate` et `cp .env.example .env`.
+
+## Configuration
+
+Renseigner le fichier `.env`, qui ne doit jamais être commité :
+
+| Variable | Description |
+|---|---|
+| `HUGGINGFACEHUB_API_TOKEN` | Token Hugging Face |
+| `LANGFUSE_PUBLIC_KEY` | Clé publique Langfuse |
+| `LANGFUSE_SECRET_KEY` | Clé secrète Langfuse |
+| `LANGFUSE_HOST` | URL de l'instance Langfuse |
+| `VIEW_CSV_PATH` | Chemin du CSV des vues, par exemple `data_test/views.csv` |
+| `CHAT_LOG_PATH` | Dossier des logs du chat, par exemple `data_test/logs` |
+
+## Format des données
+
+Le dossier `data_test` n'est pas versionné. Il faut donc fournir ses propres fichiers.
+
+**Vues**, un fichier CSV avec une ligne par jour :
+
+```csv
+date,accueil,chat,humains,robots
+2026-12-30,4,4,5,3
+```
+
+`accueil` + `chat` donne le total des vues. `humains` et `robots` répartissent ces mêmes vues par type de visiteur.
+
+**Logs du chat**, un ou plusieurs fichiers `.jsonl` avec un échange par ligne :
+
+```json
+{"ts": "2026-12-15T09:09:49Z", "lang": "fr", "status": "done", "question": "...", "answer": "..."}
+```
+
+`ts` est en UTC ; les dates sont affichées à l'heure de Paris.
+
+## Utilisation
+
+```powershell
+python main.py
+```
+
+La question posée se modifie à la fin de `main.py`. Depuis un autre script :
+
+```python
+from main import repondre
+
+print(repondre("Combien de vues sur les 7 derniers jours ?"))
+```
+
+`repondre()` renvoie toujours un texte, même si le modèle est indisponible ou si un fichier est absent. Le détail des erreurs est écrit dans les logs.
+
+## Tests
+
+```powershell
+python -m pytest
+```
+
+Les tests n'appellent pas le modèle et n'envoient pas de trace à Langfuse. Ils passent sans clés d'API ni données locales.
+
+## Structure
+
+| Fichier | Contenu |
+|---|---|
+| `main.py` | Graphe, prompt système, gestion des erreurs et `repondre()` |
+| `tools.py` | Tools exposés au modèle |
+| `services.py` | Lecture du CSV, des logs et de l'état du système |
+| `state.py` | État du graphe |
+| `config.py` | Chemins des données, lus depuis `.env` |
+| `tests/` | Tests |
+
+## Confidentialité
+
+Les conversations des visiteurs lues par `chat_logs` sont envoyées à Hugging Face et à Langfuse.
