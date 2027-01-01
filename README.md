@@ -8,7 +8,7 @@ Exemples de questions :
 - « Combien de vues hier ? »
 - « Quelle est la dernière question posée dans le chat ? »
 
-> **État du projet** : l'agent fonctionne en local, en ligne de commande. L'accès par Telegram et le déploiement avec Docker sont à venir.
+> **État du projet** : l'agent fonctionne en local, en ligne de commande ou par Telegram. Le déploiement avec Docker est à venir.
 
 ## Fonctionnement
 
@@ -49,6 +49,8 @@ Renseigner le fichier `.env`, qui ne doit jamais être commité :
 | `LANGFUSE_HOST` | URL de l'instance Langfuse |
 | `VIEW_CSV_PATH` | Chemin du CSV des vues, par exemple `data_test/views.csv` |
 | `CHAT_LOG_PATH` | Dossier des logs du chat, par exemple `data_test/logs` |
+| `TELEGRAM_BOT_TOKEN` | Token du bot, donné par `@BotFather` |
+| `TELEGRAM_USER_ID` | ID Telegram de la seule personne autorisée à interroger l'agent |
 
 ## Format des données
 
@@ -87,6 +89,16 @@ print(repondre("Combien de vues sur les 7 derniers jours ?"))
 
 `repondre()` renvoie toujours un texte, même si le modèle est indisponible ou si un fichier est absent. Le détail des erreurs est écrit dans les logs.
 
+### Telegram
+
+```powershell
+python bot.py
+```
+
+Au premier lancement, laisser `TELEGRAM_USER_ID` vide et envoyer `/start` au bot : il répond avec l'ID à reporter dans `.env`. Relancer ensuite le bot.
+
+Ne lancer qu'une seule instance à la fois. Chaque message est traité seul, sans mémoire des précédents.
+
 ## Tests
 
 ```powershell
@@ -100,6 +112,7 @@ Les tests n'appellent pas le modèle et n'envoient pas de trace à Langfuse. Ils
 | Fichier | Contenu |
 |---|---|
 | `main.py` | Graphe, prompt système, gestion des erreurs et `repondre()` |
+| `bot.py` | Accès par Telegram |
 | `tools.py` | Tools exposés au modèle |
 | `services.py` | Lecture du CSV, des logs et de l'état du système |
 | `state.py` | État du graphe |
@@ -108,4 +121,4 @@ Les tests n'appellent pas le modèle et n'envoient pas de trace à Langfuse. Ils
 
 ## Confidentialité
 
-Les conversations des visiteurs lues par `chat_logs` sont envoyées à Hugging Face et à Langfuse.
+Les conversations des visiteurs lues par `chat_logs` sont envoyées à Hugging Face et à Langfuse, ainsi qu'à Telegram si le bot est utilisé.
