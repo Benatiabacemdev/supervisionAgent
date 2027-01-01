@@ -14,6 +14,35 @@ Exemples de questions :
 
 L'agent est un graphe [LangGraph](https://langchain-ai.github.io/langgraph/). Le modèle (`Qwen/Qwen4-35B-A3B`, via Hugging Face) choisit un tool, lit son résultat, puis rédige la réponse. Les échanges sont tracés dans [Langfuse](https://langfuse.com/).
 
+```mermaid
+flowchart LR
+    user(["Utilisateur"]) <-->|"question / réponse"| tg["Telegram"]
+
+    subgraph vps["VPS"]
+        subgraph conteneur["Conteneur Docker"]
+            bot["bot.py<br/>filtre l'utilisateur autorisé"]
+            agent["Agent LangGraph<br/>main.py"]
+            t1["vps_state"]
+            t2["view_stat"]
+            t3["chat_logs"]
+        end
+        sys[("CPU, RAM, disque")]
+        csv[("CSV des vues")]
+        logs[("Logs du chat")]
+    end
+
+    tg <--> bot
+    bot <--> agent
+    agent <-->|"choix du tool, rédaction"| hf["Modèle Qwen<br/>Hugging Face"]
+    agent -.->|"traces"| lf["Langfuse"]
+    agent <--> t1
+    agent <--> t2
+    agent <--> t3
+    t1 -->|"mesure"| sys
+    t2 -->|"lecture seule"| csv
+    t3 -->|"lecture seule"| logs
+```
+
 | Tool | Rôle | Paramètres |
 |---|---|---|
 | `vps_state` | Utilisation du CPU, de la RAM et du disque | aucun |
